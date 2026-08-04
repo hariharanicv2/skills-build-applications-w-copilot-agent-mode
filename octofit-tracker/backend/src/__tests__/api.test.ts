@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createApp } from '../app.js';
+import { getApiBaseUrl } from '../server.js';
 
 function startTestServer() {
   const app = createApp();
@@ -13,6 +14,31 @@ function startTestServer() {
     });
   });
 }
+
+test('returns a Codespaces API URL when CODESPACE_NAME is set', () => {
+  process.env.CODESPACE_NAME = 'octofit-demo';
+
+  try {
+    assert.equal(getApiBaseUrl(), 'https://octofit-demo-8000.app.github.dev');
+  } finally {
+    delete process.env.CODESPACE_NAME;
+  }
+});
+
+test('falls back to localhost when CODESPACE_NAME is not set', () => {
+  const originalValue = process.env.CODESPACE_NAME;
+  delete process.env.CODESPACE_NAME;
+
+  try {
+    assert.equal(getApiBaseUrl(), 'http://localhost:8000');
+  } finally {
+    if (originalValue === undefined) {
+      delete process.env.CODESPACE_NAME;
+    } else {
+      process.env.CODESPACE_NAME = originalValue;
+    }
+  }
+});
 
 test('health endpoint responds with ok', async () => {
   const { server, port } = await startTestServer();

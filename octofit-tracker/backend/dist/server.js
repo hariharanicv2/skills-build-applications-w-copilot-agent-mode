@@ -1,25 +1,26 @@
-import cors from 'cors';
-import dotenv from 'dotenv';
-import express from 'express';
-import { connectToDatabase } from './config/database.js';
-dotenv.config();
-const app = express();
-const port = Number(process.env.PORT ?? 8000);
-app.use(cors());
-app.use(express.json());
-app.get('/api/health', (_req, res) => {
-    res.json({ status: 'ok', service: 'octofit-backend' });
-});
-app.get('/api', (_req, res) => {
-    res.json({ message: 'OctoFit Tracker API is ready.' });
-});
-void connectToDatabase()
-    .then(() => {
-    app.listen(port, () => {
-        console.log(`OctoFit API listening on port ${port}`);
-    });
-})
-    .catch((error) => {
-    console.error('Failed to start server:', error);
-    process.exit(1);
-});
+import { pathToFileURL } from 'node:url';
+import { startServer } from './app.js';
+export function getApiBaseUrl() {
+    const codespaceName = process.env.CODESPACE_NAME;
+    return codespaceName
+        ? `https://${codespaceName}-8000.app.github.dev`
+        : 'http://localhost:8000';
+}
+async function main() {
+    try {
+        const { server } = await startServer();
+        const address = server.address();
+        if (typeof address === 'object' && address) {
+            const apiBaseUrl = getApiBaseUrl();
+            console.log(`OctoFit API listening on port ${address.port}`);
+            console.log(`API base URL: ${apiBaseUrl}`);
+        }
+    }
+    catch (error) {
+        console.error('Failed to start server:', error);
+        process.exit(1);
+    }
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    void main();
+}

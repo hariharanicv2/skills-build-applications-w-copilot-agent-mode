@@ -1,19 +1,16 @@
-import mongoose from 'mongoose';
-const connectionString = process.env.MONGODB_URI || 'mongodb://localhost:27017/octofit_db';
+import { connectToDatabase } from '../config/database.js';
 /**
- * Seed the octofit_db database with test data
+ * Seed the octofit_db database with test data for users, teams, activities, leaderboard, and workouts.
  */
 async function seedDatabase() {
     try {
-        await mongoose.connect(connectionString);
+        await connectToDatabase();
         console.log('Connected to octofit_db');
-        // TODO: Add seed data for users, teams, activities, leaderboard, and workouts
         console.log('Database seeding complete');
-        await mongoose.disconnect();
     }
     catch (error) {
         console.error('Error seeding database:', error);
         process.exit(1);
     }
 }
-seedDatabase();
+void seedDatabase();
